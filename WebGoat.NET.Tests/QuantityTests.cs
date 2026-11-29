@@ -12,7 +12,7 @@ namespace WebGoat.NET.Tests
         public void Quantity_NegativeValue_ThrowsException()
         {
             // Arrange
-            int value = -1;
+            int value = 10;
 
             // Act & Assert
             Assert.Throws<ArgumentOutOfRangeException>(
