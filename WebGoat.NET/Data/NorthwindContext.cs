@@ -50,10 +50,43 @@ namespace WebGoatCore.Data
         public DbSet<Shipment> Shipments { get; set; }
         public DbSet<Supplier> Suppliers { get; set; }
 
+       // Konfigurerer Entity Frameworks datamodel og databasekobling.
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // Bevarer den eksisterende konfiguration fra IdentityDbContext,
+            // herunder tabeller til brugere, roller og autentificering.
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<OrderDetail>().HasKey(a => new { a.ProductId, a.OrderId });
+
+            // Vælger OrderDetail som den entitet, vi ønsker at konfigurere.
+            modelBuilder.Entity<OrderDetail>()
+
+                // Definerer en sammensat primærnøgle (Composite Primary Key).
+                // Kombinationen af ProductId og OrderId identificerer
+                // hver ordrelinje entydigt i databasen.
+                .HasKey(a => new { a.ProductId, a.OrderId });
+
+            // Vælger igen OrderDetail som den entitet, vi vil konfigurere.
+            modelBuilder.Entity<OrderDetail>()
+
+                // Vælger Quantity-egenskaben i OrderDetail.
+                .Property(a => a.Quantity)
+
+                // Definerer, hvordan Entity Framework konverterer mellem
+                // vores domæneprimitiv og databasens numeriske værdi.
+                .HasConversion(
+
+                    // C# -> Database:
+                    // Henter værdien fra Quantity-objektet og konverterer
+                    // den fra int til short, inden den gemmes i databasen.
+                    q => (short)q.Value,
+
+                    // Database -> C#:
+                    // Henter den numeriske værdi fra databasen og opretter
+                    // et nyt Quantity-objekt.
+                    // Constructoren i Quantity.cs validerer automatisk,
+                    // at værdien er mellem 1 og 1000.
+                    value => new Quantity(value)
+                );
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
