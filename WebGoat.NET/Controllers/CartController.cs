@@ -33,9 +33,16 @@ namespace WebGoatCore.Controllers
         [HttpPost("{productId}")]
         public IActionResult AddOrder(int productId, short quantity)
         {
+            const int maksAntalPrVarelinje = 1000;
+
             if(quantity <= 0)
             {
                 return RedirectToAction("Details", "Product", new { productId = productId, quantity = quantity });
+            }
+            
+            if (quantity > maksAntalPrVarelinje)
+            {
+            return BadRequest("Vareantallet må ikke overstige 1000.");
             }
 
             var product = _productRepository.GetProductById(productId);
@@ -55,8 +62,17 @@ namespace WebGoatCore.Controllers
             }
             else
             {
+                // If the product is already in the cart, update the quantity
                 var originalOrder = cart.OrderDetails[productId];
-                originalOrder.Quantity += quantity;
+
+                int samletAntal = originalOrder.Quantity + quantity;
+
+                if (samletAntal > maksAntalPrVarelinje)
+                {
+                    return BadRequest("Det samlede vareantal må ikke overstige 1000.");
+                }
+
+                originalOrder.Quantity = (short)samletAntal;
             }
 
             HttpContext.Session.Set("Cart", cart);
