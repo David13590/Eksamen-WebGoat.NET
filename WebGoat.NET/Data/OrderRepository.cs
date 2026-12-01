@@ -57,6 +57,9 @@ namespace WebGoatCore.Data
             sql = ";\nINSERT INTO OrderDetails (" +
                 "OrderId, ProductId, UnitPrice, Quantity, Discount" +
                 ") VALUES ";
+
+            // Parses the order details and constructs the SQL-statement.
+            // Our domain primitive replaces the raw integer quantity with a validated Quantity object.
             foreach (var (orderDetails, i) in order.OrderDetails.WithIndex())
             {
                 orderDetails.OrderId = order.OrderId;

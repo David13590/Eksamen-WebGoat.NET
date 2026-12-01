@@ -43,7 +43,7 @@ namespace WebGoatCore.Controllers
 
             try
             {
-                // Validerer antallet gennem vores domæneprimitiv.
+                // Validate the user input with the Quantity domain primitive based on the validation rules.
                 var validatedQuantity = new Quantity(quantity);
 
                 var product = _productRepository.GetProductById(productId);
@@ -56,6 +56,7 @@ namespace WebGoatCore.Controllers
 
                 var cart = GetCart();
 
+                // If the product is not in the cart, add it.
                 if (!cart.OrderDetails.ContainsKey(productId))
                 {
                     var orderDetail = new OrderDetail()
@@ -72,6 +73,7 @@ namespace WebGoatCore.Controllers
                         orderDetail
                     );
                 }
+                // Else update the quantity of the existing product in the cart.
                 else
                 {
                     var originalOrder = cart.OrderDetails[productId];
