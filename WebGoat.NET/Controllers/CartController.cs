@@ -35,7 +35,7 @@ namespace WebGoatCore.Controllers
         public IActionResult AddOrder(int productId, short quantity)
         {
             // Added a const to define the maximum quantity allowed per product line.
-            const int maksAntalPrVarelinje = 1000;
+            const int maksAntalPrVarelinje = 2000;
 
             // Validate that the quantity is greater than zero.
             if(quantity <= 0)
