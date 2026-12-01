@@ -2,6 +2,7 @@
 using WebGoatCore.Data;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using Microsoft.AspNetCore.Http;
 
 namespace WebGoatCore.Controllers
 {
@@ -29,29 +30,43 @@ namespace WebGoatCore.Controllers
         {
             return View(GetCart());
         }
+        
+        // Returns an error result if the quantity is invalid, otherwise null.
+        // Extracted the validation from AddOrder method to allow for easier testing.
+        // This allows us to use only ValidateQuantity, witout mocking the whole context for AddOrder.
+        private const int minQuantity = 1;
+        private const int maxQuantity = 1000;
+        private IActionResult? ValidateQuantity(short quantity)
+        {   
+            // If the quantity is less than or equal to zero, return a bad request.
+            if(quantity < minQuantity)
+            {   
+                return BadRequest("Vareantallet skal være større end 0.");
+            }
+
+            // If the quantity exceeds the maximum allowed per product line, return a bad request.
+            if (quantity > maxQuantity)
+            {
+                return BadRequest("Vareantallet må ikke overstige 1000.");
+            }
+
+            return null;
+        }
 
         [HttpPost("{productId}")]
         // Could use a ushort quantity to prevent negative values
         public IActionResult AddOrder(int productId, short quantity)
         {
-            // Added a const to define the maximum quantity allowed per product line.
-            const int maksAntalPrVarelinje = 1000;
-
-            // Validate that the quantity is greater than zero.
-            if(quantity <= 0)
+            var quantityError = ValidateQuantity(quantity);
+            if (quantityError != null)
             {
-                return RedirectToAction("Details", "Product", new { productId = productId, quantity = quantity });
-            }
-            
-            // Validate that the quantity does not exceed the maximum allowed per product line.
-            if (quantity > maksAntalPrVarelinje)
-            {
-            return BadRequest("Vareantallet må ikke overstige 1000.");
+                return quantityError;
             }
 
             var product = _productRepository.GetProductById(productId);
-
             var cart = GetCart();
+            
+            // If the product is not already in the cart, add it as a new order detail.
             if(!cart.OrderDetails.ContainsKey(productId))
             {
                 var orderDetail = new OrderDetail()
@@ -68,13 +83,15 @@ namespace WebGoatCore.Controllers
             {
                 // If the product is already in the cart, update the quantity
                 var originalOrder = cart.OrderDetails[productId];
-                // Calculate the new total quantity
                 int samletAntal = originalOrder.Quantity + quantity;
+                
                 // Validate that the new total quantity does not exceed the maximum allowed per product line
-                if (samletAntal > maksAntalPrVarelinje)
+                var validatedQuantity = ValidateQuantity((short)samletAntal);
+                if (validatedQuantity != null)
                 {
-                    return BadRequest("Det samlede vareantal må ikke overstige 1000.");
+                    return validatedQuantity;
                 }
+                
                 // Update the quantity of the existing order detail
                 originalOrder.Quantity = (short)samletAntal;
             }
