@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace WebGoatCore.Data
 {
-    public class ProductRepository
+    public class ProductRepository : IProductRepository
     {
         private readonly NorthwindContext _context;
 

@@ -116,6 +116,7 @@ namespace WebGoatCore
 
             services.AddScoped<CustomerRepository>();
             services.AddScoped<ProductRepository>();
+            services.AddScoped<IProductRepository>(sp => sp.GetRequiredService<ProductRepository>());
             services.AddScoped<BlogEntryRepository>();
             services.AddScoped<BlogResponseRepository>();
             services.AddScoped<ShipperRepository>();

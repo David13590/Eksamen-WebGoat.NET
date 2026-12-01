@@ -8,9 +8,9 @@ namespace WebGoatCore.Controllers
     [Route("[controller]/[action]")]
     public class CartController : Controller
     {
-        private readonly ProductRepository _productRepository;
+        private readonly IProductRepository _productRepository;
 
-        public CartController(ProductRepository productRepository)
+        public CartController(IProductRepository productRepository)
         {
             _productRepository = productRepository;
         }
