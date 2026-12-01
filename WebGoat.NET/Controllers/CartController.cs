@@ -31,22 +31,26 @@ namespace WebGoatCore.Controllers
         }
 
         [HttpPost("{productId}")]
+        // Could use a ushort quantity to prevent negative values
         public IActionResult AddOrder(int productId, short quantity)
         {
+            // Added a const to define the maximum quantity allowed per product line.
             const int maksAntalPrVarelinje = 1000;
 
+            // Validate that the quantity is greater than zero.
             if(quantity <= 0)
             {
                 return RedirectToAction("Details", "Product", new { productId = productId, quantity = quantity });
             }
             
+            // Validate that the quantity does not exceed the maximum allowed per product line.
             if (quantity > maksAntalPrVarelinje)
             {
             return BadRequest("Vareantallet må ikke overstige 1000.");
             }
 
             var product = _productRepository.GetProductById(productId);
-            
+
             var cart = GetCart();
             if(!cart.OrderDetails.ContainsKey(productId))
             {
@@ -64,14 +68,14 @@ namespace WebGoatCore.Controllers
             {
                 // If the product is already in the cart, update the quantity
                 var originalOrder = cart.OrderDetails[productId];
-
+                // Calculate the new total quantity
                 int samletAntal = originalOrder.Quantity + quantity;
-
+                // Validate that the new total quantity does not exceed the maximum allowed per product line
                 if (samletAntal > maksAntalPrVarelinje)
                 {
                     return BadRequest("Det samlede vareantal må ikke overstige 1000.");
                 }
-
+                // Update the quantity of the existing order detail
                 originalOrder.Quantity = (short)samletAntal;
             }
 
