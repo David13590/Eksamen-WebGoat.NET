@@ -1,0 +1,28 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Hent kildekode
+        uses: actions/checkout@v4
+
+      - name: Installer .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Gendan afhængigheder
+        run: dotnet restore WebGoat.NET.Tests/WebGoat.NET.Tests.csproj
+
+      - name: Byg og kør tests
+        run: dotnet test WebGoat.NET.Tests/WebGoat.NET.Tests.csproj --configuration Release --no-restore
