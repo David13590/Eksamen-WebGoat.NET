@@ -16,6 +16,29 @@ namespace WebGoat.NET.Tests;
 
 public class CartControllerValidationTests
 {
+    //Test for quantity that is zero
+    [Fact]
+    public void AddOrder_WhenQuantityIsZero_RedirectsToProductDetails()
+    {
+        var controller = new CartController(null!);
+
+        var result = controller.AddOrder(productId: 52, quantity: 0);
+
+        Assert.IsType<RedirectToActionResult>(result);
+    }
+
+    //Test for negative quantity
+    [Fact]
+    public void AddOrder_WhenQuantityIsNegative_RedirectsToProductDetails()
+    {
+        var controller = new CartController(null!);
+
+        var result = controller.AddOrder(productId: 52, quantity: -1);
+
+        Assert.IsType<RedirectToActionResult>(result);
+    }
+
+    //Test for quantity that exceeds the maximum allowed per product line (1000)
     [Fact]
     public void AddOrder_WhenFirstQuantityExceedsLimit_ReturnsBadRequest()
     {
@@ -26,6 +49,7 @@ public class CartControllerValidationTests
         Assert.IsType<BadRequestObjectResult>(result);
     }
 
+    //Test for total quantity that exceeds the maximum allowed per product line (1000)
     [Fact]
     public void AddOrder_WhenTotalQuantityExceedsLimit_ReturnsBadRequestAndKeepsCartUnchanged()
     {
