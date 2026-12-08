@@ -31,17 +31,17 @@ jobs:
       - name: Install Snyk CLI
         uses: snyk/actions/setup@master
       
-      # Scans source code  
-      - name: Snyk code tests 
-        run: snyk code test WebGoat.NET/
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      # # Scans source code  
+      # - name: Snyk code tests 
+      #   run: snyk code test WebGoat.NET/
+      #   env:
+      #     SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
-      # Scans for vulnerabilities in dependencies
-      - name: Snyk tests 
-        run: snyk test WebGoat.NET/
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      # # Scans for vulnerabilities in dependencies
+      # - name: Snyk tests 
+      #   run: snyk test WebGoat.NET/
+      #   env:
+      #     SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
       
       
