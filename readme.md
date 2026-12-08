@@ -51,6 +51,16 @@ docker run --rm -d -p 5000:80 --name webgoat.net webgoat.net
 
 WebGoat.NET website should be accessible at http://localhost:5000.
 
+#### Scan source code with Snyk
+
+The Linux image includes the Snyk CLI and a snapshot of the application source. Build the image again after changing the source. Set `SNYK_TOKEN` in your environment without putting the token in the Dockerfile or image, then run:
+
+```sh
+docker run --rm -e SNYK_TOKEN --entrypoint snyk webgoat.net code test /src/WebGoat.NET
+```
+
+Snyk Code must be enabled for your Snyk organization, and the scan requires access to Snyk's service. A completed scan returns exit code 1 when it finds vulnerabilities.
+
 #### Windows containers
 
 To run `webgoat.net` image, execute the following command:
