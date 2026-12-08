@@ -27,6 +27,11 @@ jobs:
       - name: Byg og kør tests
         run: dotnet test WebGoat.NET.Tests/WebGoat.NET.Tests.csproj --configuration Release --no-restore
 
+      - name: Install Snyk CLI
+        uses: snyk/actions/setup@master
+      
       - name: Snyk tests
         run: snyk test WebGoat.NET/
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
