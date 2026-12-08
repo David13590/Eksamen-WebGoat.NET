@@ -20,21 +20,23 @@ public class CartControllerValidationTests
     [Fact]
     public void AddOrder_WhenQuantityIsZero_RedirectsToProductDetails()
     {
+        //arrange
         var controller = new CartController(null!);
-
+        //act
         var result = controller.AddOrder(productId: 52, quantity: 0);
-
+        //assert
         Assert.IsType<RedirectToActionResult>(result);
     }
 
     //Test for negative quantity
     [Fact]
     public void AddOrder_WhenQuantityIsNegative_RedirectsToProductDetails()
-    {
+    {   
+        //arrange
         var controller = new CartController(null!);
-
+        //act
         var result = controller.AddOrder(productId: 52, quantity: -1);
-
+        //assert
         Assert.IsType<RedirectToActionResult>(result);
     }
 
@@ -42,10 +44,11 @@ public class CartControllerValidationTests
     [Fact]
     public void AddOrder_WhenFirstQuantityExceedsLimit_ReturnsBadRequest()
     {
+        //arrange
         var controller = new CartController(null!);
-
+        //act
         var result = controller.AddOrder(productId: 52, quantity: 1001);
-
+        //assert
         Assert.IsType<BadRequestObjectResult>(result);
     }
 
